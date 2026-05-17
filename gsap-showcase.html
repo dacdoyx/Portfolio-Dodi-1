@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GSAP Showcase</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;700;900&family=Martian+Mono:wght@300;400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/TextPlugin.min.js"></script>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg:      #f0ede8;
+  --ink:     #0d0c0a;
+  --red:     #e82a1a;
+  --yellow:  #f5d800;
+  --blue:    #0a3aff;
+  --green:   #00c86e;
+  --surface: #e4e0d8;
+}
+
+html { scroll-behavior: auto; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Unbounded', sans-serif;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── Custom Cursor ── */
+#cursor {
+  width: 12px; height: 12px;
+  background: var(--ink);
+  border-radius: 50%;
+  position: fixed; top: 0; left: 0;
+  pointer-events: none; z-index: 9999;
+  transform: translate(-50%, -50%);
+  mix-blend-mode: multiply;
+}
+#cursor-follower {
+  width: 40px; height: 40px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  position: fixed; top: 0; left: 0;
+  pointer-events: none; z-index: 9998;
+  transform: translate(-50%, -50%);
+  opacity: .4;
+}
+
+/* ════════════════════════════════
+   SECTION: HERO
+════════════════════════════════ */
+#hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 3rem 3rem;
+  position: relative;
+  border-bottom: 2px solid var(--ink);
+  overflow: hidden;
+}
+
+.hero-bg-text {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(10rem, 22vw, 22rem);
+  font-weight: 900; letter-spacing: -.04em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(13,12,10,.08);
+  white-space: nowrap;
+  pointer-events: none;
+  line-height: 1;
+  user-select: none;
+}
+
+.hero-eyebrow {
+  font-family: 'Martian Mono'; font-size: .72rem;
+  letter-spacing: .3em; text-transform: uppercase;
+  opacity: .45; margin-bottom: 1.5rem;
+}
+
+.hero-title {
+  font-size: clamp(3.5rem, 9vw, 8.5rem);
+  font-weight: 900; line-height: .92;
+  letter-spacing: -.04em;
+  overflow: hidden;
+}
+.hero-title .line { overflow: hidden; display: block; }
+.hero-title .line span { display: block; }
+
+.hero-title em {
+  font-style: normal;
+  color: var(--red);
+}
+
+.hero-bottom {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  margin-top: 3rem;
+}
+
+.hero-desc {
+  font-family: 'Martian Mono'; font-size: .78rem;
+  line-height: 1.8; max-width: 300px; opacity: .55;
+}
+
+.scroll-cue {
+  font-family: 'Martian Mono'; font-size: .68rem;
+  letter-spacing: .2em; text-transform: uppercase;
+  display: flex; align-items: center; gap: .8rem;
+  opacity: .4;
+}
+.scroll-line {
+  width: 60px; height: 1px; background: var(--ink);
+  transform-origin: left;
+}
+
+/* counter badge */
+.section-badge {
+  position: absolute; top: 2.5rem; right: 3rem;
+  font-family: 'Martian Mono'; font-size: .65rem;
+  letter-spacing: .2em; opacity: .3;
+}
+
+/* ════════════════════════════════
+   SECTION BASE
+════════════════════════════════ */
+.section {
+  min-height: 100vh;
+  padding: 6rem 3rem;
+  border-bottom: 2px solid var(--ink);
+  position: relative;
+  overflow: hidden;
+}
+
+.section-label {
+  font-family: 'Martian Mono'; font-size: .68rem;
+  letter-spacing: .3em; text-transform: uppercase;
+  opacity: .35; margin-bottom: 1rem;
+  display: flex; align-items: center; gap: 1rem;
+}
+.section-label::after {
+  content: ''; flex: 1; height: 1px; background: currentColor; opacity: .3;
+}
+
+.section-title {
+  font-size: clamp(2rem, 5vw, 4.5rem);
+  font-weight: 900; letter-spacing: -.03em;
+  line-height: 1; margin-bottom: 4rem;
+}
+
+/* ════════════════════════════════
+   SECTION 1: STAGGER CARDS
+════════════════════════════════ */
+#s1 { background: var(--bg); }
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+
+@media (max-width: 900px) {
+  .cards-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+.stagger-card {
+  aspect-ratio: 3/4;
+  border-radius: 4px;
+  display: flex; flex-direction: column;
+  justify-content: flex-end; padding: 1.5rem;
+  position: relative; overflow: hidden;
+  cursor: none;
+  border: 1.5px solid var(--ink);
+}
+
+.stagger-card .card-bg {
+  position: absolute; inset: 0;
+  transition: transform .6s cubic-bezier(.23,1,.32,1);
+}
+.stagger-card:hover .card-bg { transform: scale(1.06); }
+
+.c1 .card-bg { background: linear-gradient(160deg, var(--red) 0%, #8a1008 100%); }
+.c2 .card-bg { background: linear-gradient(160deg, var(--yellow) 0%, #c0a500 100%); }
+.c3 .card-bg { background: linear-gradient(160deg, var(--blue) 0%, #001899 100%); }
+.c4 .card-bg { background: linear-gradient(160deg, var(--ink) 0%, #2a2820 100%); }
+
+.card-num {
+  position: absolute; top: 1.2rem; left: 1.5rem;
+  font-family: 'Martian Mono'; font-size: .65rem;
+  letter-spacing: .15em; z-index: 1;
+}
+.c1 .card-num, .c3 .card-num { color: rgba(255,255,255,.5); }
+.c2 .card-num { color: rgba(0,0,0,.4); }
+.c4 .card-num { color: rgba(255,255,255,.4); }
+
+.card-title {
+  font-size: 1.2rem; font-weight: 700; line-height: 1.1;
+  position: relative; z-index: 1;
+}
+.c1 .card-title, .c3 .card-title, .c4 .card-title { color: #fff; }
+.c2 .card-title { color: var(--ink); }
+
+.card-tag {
+  font-family: 'Martian Mono'; font-size: .62rem;
+  letter-spacing: .1em; margin-top: .5rem;
+  position: relative; z-index: 1;
+  opacity: .55;
+}
+.c1 .card-tag, .c3 .card-tag, .c4 .card-tag { color: #fff; }
+.c2 .card-tag { color: var(--ink); }
+
+/* ════════════════════════════════
+   SECTION 2: HORIZONTAL SCROLL
+════════════════════════════════ */
+#s2 {
+  background: var(--ink);
+  color: #f0ede8;
+  padding: 0;
+}
+
+.pin-wrap {
+  display: flex;
+  width: fit-content;
+  height: 100vh;
+  align-items: center;
+}
+
+.h-panel {
+  width: 100vw; height: 100vh;
+  flex-shrink: 0;
+  display: flex; align-items: center;
+  padding: 0 8vw;
+  position: relative;
+  border-right: 1px solid rgba(240,237,232,.1);
+}
+
+.h-panel-inner {
+  max-width: 600px;
+}
+
+.h-panel .tag {
+  font-family: 'Martian Mono'; font-size: .7rem;
+  letter-spacing: .3em; text-transform: uppercase;
+  opacity: .3; margin-bottom: 1.5rem;
+}
+.h-panel h3 {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 900; letter-spacing: -.03em; line-height: .95;
+  margin-bottom: 2rem;
+}
+.h-panel p {
+  font-family: 'Martian Mono'; font-size: .78rem;
+  line-height: 1.9; opacity: .45; max-width: 400px;
+}
+
+.h-panel .accent-block {
+  width: 80px; height: 80px; border-radius: 50%;
+  position: absolute; right: 10vw; top: 50%;
+  transform: translateY(-50%);
+}
+.hp1 .accent-block { background: var(--red); }
+.hp2 .accent-block { background: var(--yellow); }
+.hp3 .accent-block { background: var(--blue); }
+
+.h-panel-count {
+  position: absolute; bottom: 3rem; right: 4rem;
+  font-family: 'Martian Mono'; font-size: .65rem;
+  letter-spacing: .2em; opacity: .2;
+}
+
+/* progress bar for horizontal */
+.h-progress {
+  position: absolute; bottom: 0; left: 0; height: 2px;
+  background: var(--yellow);
+  width: 0%;
+  transform-origin: left;
+}
+
+/* ════════════════════════════════
+   SECTION 3: TEXT REVEAL
+════════════════════════════════ */
+#s3 { background: var(--yellow); }
+
+.big-reveal-text {
+  font-size: clamp(2rem, 5.5vw, 5rem);
+  font-weight: 700; line-height: 1.2;
+  letter-spacing: -.02em;
+  max-width: 900px;
+}
+
+.reveal-word {
+  display: inline-block;
+  opacity: .12;
+  transition: none;
+}
+
+.split-line { overflow: hidden; display: block; }
+
+/* ════════════════════════════════
+   SECTION 4: COUNTER + MARQUEE
+════════════════════════════════ */
+#s4 { background: var(--surface); padding-bottom: 0; }
+
+.stats-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 2px; background: var(--ink);
+  border: 2px solid var(--ink); margin-bottom: 4rem;
+}
+.stat-cell {
+  background: var(--bg);
+  padding: 3rem 2rem;
+  display: flex; flex-direction: column; gap: .5rem;
+}
+.stat-num {
+  font-size: clamp(3rem, 6vw, 5.5rem);
+  font-weight: 900; letter-spacing: -.04em; line-height: 1;
+}
+.stat-label {
+  font-family: 'Martian Mono'; font-size: .72rem;
+  letter-spacing: .15em; text-transform: uppercase; opacity: .4;
+}
+
+.marquee-wrap {
+  overflow: hidden;
+  border-top: 2px solid var(--ink);
+  padding: 1.2rem 0;
+  background: var(--ink);
+}
+.marquee-track {
+  display: flex; gap: 3rem; white-space: nowrap;
+  will-change: transform;
+}
+.marquee-item {
+  font-size: 1.1rem; font-weight: 700; letter-spacing: -.01em;
+  color: var(--bg); flex-shrink: 0;
+  display: flex; align-items: center; gap: 3rem;
+}
+.marquee-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--yellow); flex-shrink: 0;
+}
+
+/* ════════════════════════════════
+   SECTION 5: MAGNETIC BUTTONS
+════════════════════════════════ */
+#s5 { background: var(--blue); color: #f0ede8; }
+#s5 .section-title { color: #f0ede8; }
+#s5 .section-label { color: #f0ede8; }
+
+.mag-grid {
+  display: flex; flex-wrap: wrap; gap: 2rem;
+  margin-top: 3rem;
+}
+
+.mag-btn {
+  padding: 1.4rem 3rem;
+  border-radius: 100px;
+  font-size: 1rem; font-weight: 700; letter-spacing: -.01em;
+  cursor: none;
+  display: inline-flex; align-items: center; gap: .8rem;
+  position: relative; overflow: hidden;
+  transition: color .3s;
+  user-select: none;
+}
+.mag-btn-fill {
+  position: absolute; inset: -2px;
+  border-radius: inherit;
+  transform: scaleX(0) scaleY(0);
+  transform-origin: center;
+  transition: transform .4s cubic-bezier(.23,1,.32,1);
+  z-index: 0;
+}
+.mag-btn span { position: relative; z-index: 1; }
+.mag-btn:hover .mag-btn-fill { transform: scaleX(1) scaleY(1); }
+
+.mb1 { background: rgba(240,237,232,.1); border: 1.5px solid rgba(240,237,232,.3); color: #f0ede8; }
+.mb1 .mag-btn-fill { background: #f0ede8; }
+.mb1:hover { color: var(--blue); }
+
+.mb2 { background: var(--yellow); border: 1.5px solid var(--yellow); color: var(--ink); }
+.mb2 .mag-btn-fill { background: var(--ink); }
+.mb2:hover { color: var(--yellow); }
+
+.mb3 { background: transparent; border: 1.5px solid rgba(240,237,232,.2); color: #f0ede8; }
+.mb3 .mag-btn-fill { background: var(--red); }
+.mb3:hover { border-color: var(--red); }
+
+.mb4 { background: rgba(240,237,232,.05); border: 1.5px solid rgba(240,237,232,.15); color: #f0ede8; }
+.mb4 .mag-btn-fill { background: var(--green); }
+.mb4:hover { color: var(--ink); }
+
+.mag-note {
+  font-family: 'Martian Mono'; font-size: .72rem; line-height: 1.8;
+  opacity: .4; margin-top: 4rem; max-width: 380px;
+}
+
+/* ════════════════════════════════
+   SECTION 6: PINNED IMAGE REVEAL
+════════════════════════════════ */
+#s6 { background: var(--bg); padding: 0; }
+
+.pin-reveal-outer {
+  display: flex; min-height: 200vh;
+}
+.pin-sticky {
+  position: sticky; top: 0;
+  width: 100%; height: 100vh;
+  display: flex; align-items: stretch;
+  overflow: hidden;
+}
+
+.pin-left {
+  width: 50%; padding: 5rem 4rem;
+  display: flex; flex-direction: column; justify-content: center;
+  border-right: 2px solid var(--ink);
+}
+.pin-left h2 {
+  font-size: clamp(2.5rem, 4.5vw, 4rem);
+  font-weight: 900; letter-spacing: -.03em; line-height: .95;
+  margin-bottom: 2rem;
+}
+.pin-left p {
+  font-family: 'Martian Mono'; font-size: .78rem;
+  line-height: 1.9; opacity: .45; max-width: 360px;
+}
+
+.pin-right {
+  width: 50%; position: relative; overflow: hidden;
+  background: var(--ink);
+}
+
+.reveal-box {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.reveal-box .inner {
+  font-size: clamp(4rem, 10vw, 9rem);
+  font-weight: 900; color: rgba(240,237,232,.06);
+  letter-spacing: -.05em; line-height: 1;
+  text-align: center;
+}
+
+.curtain {
+  position: absolute; inset: 0;
+  background: var(--red);
+  transform-origin: top;
+}
+
+.clip-lines {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center; gap: .3rem;
+}
+.clip-line {
+  height: 3px; background: var(--yellow);
+  border-radius: 2px;
+}
+
+/* ════════════════════════════════
+   FOOTER
+════════════════════════════════ */
+footer {
+  padding: 3rem;
+  display: flex; justify-content: space-between; align-items: center;
+  background: var(--ink); color: var(--bg);
+  font-family: 'Martian Mono'; font-size: .72rem; letter-spacing: .1em;
+}
+footer .f-logo { font-family: 'Unbounded'; font-weight: 900; font-size: 1.1rem; }
+
+/* clip text utility */
+.clip-text {
+  overflow: hidden;
+}
+.clip-text > * { display: block; }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-follower"></div>
+
+<!-- ════ HERO ════ -->
+<section id="hero">
+  <div class="hero-bg-text" id="heroBg">GSAP</div>
+  <div class="section-badge">GSAP 3 · ScrollTrigger · TextPlugin</div>
+
+  <div class="hero-eyebrow" id="heroEye">// Animation Framework Demo</div>
+
+  <div class="hero-title" id="heroTitle">
+    <div class="line"><span id="h1">THE ART</span></div>
+    <div class="line"><span id="h2">OF <em>MOTION</em></span></div>
+    <div class="line"><span id="h3">DESIGN</span></div>
+  </div>
+
+  <div class="hero-bottom">
+    <p class="hero-desc" id="heroDesc">
+      Semua animasi ditenagai GSAP — library animasi JavaScript terbaik untuk web. Scroll ke bawah untuk melihat berbagai tekniknya.
+    </p>
+    <div class="scroll-cue" id="scrollCue">
+      <div class="scroll-line" id="scrollLine"></div>
+      SCROLL
+    </div>
+  </div>
+</section>
+
+<!-- ════ S1: STAGGER CARDS ════ -->
+<section class="section" id="s1">
+  <div class="section-label">01 — gsap.from() + stagger</div>
+  <div class="section-title">Staggered<br>Entrance</div>
+
+  <div class="cards-grid" id="cardsGrid">
+    <div class="stagger-card c1">
+      <div class="card-bg"></div>
+      <div class="card-num">01</div>
+      <div class="card-title">Timeline<br>Control</div>
+      <div class="card-tag">gsap.timeline()</div>
+    </div>
+    <div class="stagger-card c2">
+      <div class="card-bg"></div>
+      <div class="card-num">02</div>
+      <div class="card-title">Scroll<br>Trigger</div>
+      <div class="card-tag">ScrollTrigger</div>
+    </div>
+    <div class="stagger-card c3">
+      <div class="card-bg"></div>
+      <div class="card-num">03</div>
+      <div class="card-title">Ease<br>Functions</div>
+      <div class="card-tag">Power4 · Elastic</div>
+    </div>
+    <div class="stagger-card c4">
+      <div class="card-bg"></div>
+      <div class="card-num">04</div>
+      <div class="card-title">Stagger<br>Magic</div>
+      <div class="card-tag">stagger: 0.08</div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ S2: HORIZONTAL SCROLL ════ -->
+<section id="s2">
+  <div class="pin-wrap" id="pinWrap">
+
+    <div class="h-panel hp1">
+      <div class="h-progress" id="hProg1"></div>
+      <div class="h-panel-inner">
+        <div class="tag">// ScrollTrigger.pin</div>
+        <h3>Horizontal<br>Scroll Section</h3>
+        <p>ScrollTrigger memungkinkan kamu membuat horizontal scroll yang mulus — panel demi panel mengikuti arah scroll vertikal user.</p>
+      </div>
+      <div class="accent-block"></div>
+      <div class="h-panel-count">01 / 03</div>
+    </div>
+
+    <div class="h-panel hp2">
+      <div class="h-panel-inner">
+        <div class="tag">// gsap.to() x-axis</div>
+        <h3>Pinned<br>Container</h3>
+        <p>Wrapper container di-pin, lalu isi dalamnya digeser secara horizontal menggunakan nilai x yang dihitung dari scroll progress.</p>
+      </div>
+      <div class="accent-block"></div>
+      <div class="h-panel-count">02 / 03</div>
+    </div>
+
+    <div class="h-panel hp3">
+      <div class="h-panel-inner">
+        <div class="tag">// ease: none</div>
+        <h3>Smooth &amp;<br>Precise</h3>
+        <p>Dengan ease: "none" pada scrub animation, gerakan terasa 1:1 dengan scroll — tidak ada overshoot atau bounce yang mengganggu.</p>
+      </div>
+      <div class="accent-block"></div>
+      <div class="h-panel-count">03 / 03</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ════ S3: TEXT REVEAL ════ -->
+<section class="section" id="s3">
+  <div class="section-label" style="color:var(--ink)">03 — Word-by-word reveal</div>
+  <div class="section-title" style="color:var(--ink)">Scroll Text<br>Reveal</div>
+
+  <div class="big-reveal-text" id="revealText">
+    Setiap kata muncul satu per satu mengikuti progress scroll — teknik yang sangat populer di situs portofolio dan agency modern. GSAP membuat ini semua terasa sangat natural.
+  </div>
+</section>
+
+<!-- ════ S4: COUNTER + MARQUEE ════ -->
+<section class="section" id="s4">
+  <div class="section-label">04 — Counter animation + Marquee</div>
+  <div class="section-title">By The<br>Numbers</div>
+
+  <div class="stats-grid">
+    <div class="stat-cell">
+      <div class="stat-num"><span class="counter" data-target="98">0</span>%</div>
+      <div class="stat-label">Performance Score</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-num"><span class="counter" data-target="3">0</span>ms</div>
+      <div class="stat-label">First Frame</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-num"><span class="counter" data-target="60">0</span>fps</div>
+      <div class="stat-label">Smooth Animations</div>
+    </div>
+  </div>
+
+  <div class="marquee-wrap">
+    <div class="marquee-track" id="marqueeTrack">
+      <div class="marquee-item">GSAP <div class="marquee-dot"></div></div>
+      <div class="marquee-item">ScrollTrigger <div class="marquee-dot"></div></div>
+      <div class="marquee-item">Timeline <div class="marquee-dot"></div></div>
+      <div class="marquee-item">Stagger <div class="marquee-dot"></div></div>
+      <div class="marquee-item">Easing <div class="marquee-dot"></div></div>
+      <div class="marquee-item">Magnetic <div class="marquee-dot"></div></div>
+      <div class="marquee-item">TextPlugin <div class="marquee-dot"></div></div>
+      <div class="marquee-item">Parallax <div class="marquee-dot"></div></div>
+      <!-- duplicated for seamless loop -->
+      <div class="marquee-item">GSAP <div class="marquee-dot"></div></div>
+      <div class="marquee-item">ScrollTrigger <div class="marquee-dot"></div></div>
+      <div class="marquee-item">Timeline <div class="marquee-dot"></div></div>
+      <div class="marquee-item">Stagger <div class="marquee-dot"></div></div>
+      <div class="marquee-item">Easing <div class="marquee-dot"></div></div>
+      <div class="marquee-item">Magnetic <div class="marquee-dot"></div></div>
+      <div class="marquee-item">TextPlugin <div class="marquee-dot"></div></div>
+      <div class="marquee-item">Parallax <div class="marquee-dot"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ S5: MAGNETIC BUTTONS ════ -->
+<section class="section" id="s5">
+  <div class="section-label">05 — Magnetic effect + hover</div>
+  <div class="section-title">Magnetic<br>Buttons</div>
+
+  <div class="mag-grid">
+    <button class="mag-btn mb1">
+      <div class="mag-btn-fill"></div>
+      <span>→ Get Started</span>
+    </button>
+    <button class="mag-btn mb2">
+      <div class="mag-btn-fill"></div>
+      <span>★ Featured</span>
+    </button>
+    <button class="mag-btn mb3">
+      <div class="mag-btn-fill"></div>
+      <span>◎ Explore More</span>
+    </button>
+    <button class="mag-btn mb4">
+      <div class="mag-btn-fill"></div>
+      <span>↗ Open Project</span>
+    </button>
+  </div>
+
+  <p class="mag-note">
+    // Gerakkan mouse ke dekat tombol — tombol akan "tertarik" ke arah kursor menggunakan gsap.to() dengan easing elastic.
+  </p>
+</section>
+
+<!-- ════ S6: CURTAIN REVEAL ════ -->
+<section id="s6">
+  <div class="pin-reveal-outer">
+    <div class="pin-sticky" id="pinSticky">
+      <div class="pin-left">
+        <div class="section-label">06 — Curtain + clip reveal</div>
+        <h2 id="pinTitle">Curtain<br>Reveal<br>Effect</h2>
+        <p id="pinDesc">
+          ScrollTrigger mengontrol "tirai" yang menyingkap konten — teknik klasik yang terlihat sangat premium ketika dieksekusi dengan GSAP.
+        </p>
+      </div>
+      <div class="pin-right">
+        <div class="reveal-box">
+          <div class="inner">GSAP<br>MAGIC</div>
+          <div class="clip-lines">
+            <div class="clip-line" id="cl1" style="width:200px"></div>
+            <div class="clip-line" id="cl2" style="width:140px"></div>
+            <div class="clip-line" id="cl3" style="width:80px"></div>
+          </div>
+        </div>
+        <div class="curtain" id="curtain"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ FOOTER ════ -->
+<footer>
+  <div class="f-logo">GSAP</div>
+  <div>greensock.com · ScrollTrigger · CDN via cdnjs</div>
+  <div>// 6 techniques</div>
+</footer>
+
+<script>
+gsap.registerPlugin(ScrollTrigger, TextPlugin);
+
+// ═══════════════════════════════
+// CURSOR
+// ═══════════════════════════════
+const cursor = document.getElementById('cursor');
+const follower = document.getElementById('cursor-follower');
+let mouseX = 0, mouseY = 0;
+
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX; mouseY = e.clientY;
+  gsap.to(cursor, { x: mouseX, y: mouseY, duration: 0.05 });
+  gsap.to(follower, { x: mouseX, y: mouseY, duration: 0.18, ease: 'power2.out' });
+});
+
+document.querySelectorAll('button, a, .stagger-card').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    gsap.to(follower, { scale: 2.5, opacity: .15, duration: .3 });
+    gsap.to(cursor, { scale: 0, duration: .2 });
+  });
+  el.addEventListener('mouseleave', () => {
+    gsap.to(follower, { scale: 1, opacity: .4, duration: .3 });
+    gsap.to(cursor, { scale: 1, duration: .2 });
+  });
+});
+
+// ═══════════════════════════════
+// HERO ENTRANCE TIMELINE
+// ═══════════════════════════════
+const heroTL = gsap.timeline({ defaults: { ease: 'power4.out' } });
+
+heroTL
+  .from('#heroBg', { opacity: 0, scale: 1.15, duration: 1.6 })
+  .from('#heroEye', { y: 30, opacity: 0, duration: .8 }, '-=1')
+  .from('#h1', { yPercent: 110, duration: .9 }, '-=.5')
+  .from('#h2', { yPercent: 110, duration: .9 }, '-=.7')
+  .from('#h3', { yPercent: 110, duration: .9 }, '-=.7')
+  .from('#heroDesc', { y: 30, opacity: 0, duration: .7 }, '-=.4')
+  .from('#scrollCue', { y: 20, opacity: 0, duration: .5 }, '-=.3')
+  .from('#scrollLine', { scaleX: 0, duration: .6, transformOrigin: 'left' }, '-=.4');
+
+// ═══════════════════════════════
+// HERO BG PARALLAX
+// ═══════════════════════════════
+gsap.to('#heroBg', {
+  yPercent: 40,
+  ease: 'none',
+  scrollTrigger: {
+    trigger: '#hero',
+    start: 'top top',
+    end: 'bottom top',
+    scrub: 1.2
+  }
+});
+
+// ═══════════════════════════════
+// S1: STAGGER CARDS
+// ═══════════════════════════════
+gsap.from('#cardsGrid .stagger-card', {
+  y: 100,
+  opacity: 0,
+  rotateX: 20,
+  stagger: { each: 0.1, from: 'start' },
+  duration: 1,
+  ease: 'power4.out',
+  scrollTrigger: {
+    trigger: '#cardsGrid',
+    start: 'top 75%',
+  }
+});
+
+// ═══════════════════════════════
+// S2: HORIZONTAL SCROLL
+// ═══════════════════════════════
+const pinWrap = document.getElementById('pinWrap');
+const totalScroll = pinWrap.scrollWidth - window.innerWidth;
+
+gsap.to('#pinWrap', {
+  x: () => -totalScroll,
+  ease: 'none',
+  scrollTrigger: {
+    trigger: '#s2',
+    pin: true,
+    scrub: 1,
+    start: 'top top',
+    end: () => '+=' + (pinWrap.scrollWidth - window.innerWidth),
+    invalidateOnRefresh: true,
+    onUpdate: self => {
+      gsap.set('#hProg1', { width: (self.progress * 100) + '%' });
+    }
+  }
+});
+
+// ═══════════════════════════════
+// S3: WORD-BY-WORD REVEAL
+// ═══════════════════════════════
+const revealEl = document.getElementById('revealText');
+const words = revealEl.textContent.trim().split(' ');
+revealEl.innerHTML = words.map(w => `<span class="reveal-word">${w}&nbsp;</span>`).join('');
+
+gsap.to('#revealText .reveal-word', {
+  opacity: 1,
+  stagger: { each: 0.04 },
+  ease: 'none',
+  scrollTrigger: {
+    trigger: '#s3',
+    start: 'top 60%',
+    end: 'bottom 60%',
+    scrub: 1
+  }
+});
+
+// ═══════════════════════════════
+// S4: COUNTERS
+// ═══════════════════════════════
+document.querySelectorAll('.counter').forEach(el => {
+  const target = +el.dataset.target;
+  ScrollTrigger.create({
+    trigger: el,
+    start: 'top 80%',
+    once: true,
+    onEnter: () => {
+      gsap.to({ val: 0 }, {
+        val: target,
+        duration: 1.8,
+        ease: 'power2.out',
+        onUpdate() { el.textContent = Math.round(this.targets()[0].val); }
+      });
+    }
+  });
+});
+
+// stats cells
+gsap.from('.stat-cell', {
+  y: 40, opacity: 0, stagger: .12, duration: .8, ease: 'power3.out',
+  scrollTrigger: { trigger: '.stats-grid', start: 'top 75%' }
+});
+
+// ── MARQUEE (GSAP driven) ──
+const track = document.getElementById('marqueeTrack');
+const trackWidth = track.scrollWidth / 2;
+
+gsap.to(track, {
+  x: -trackWidth,
+  duration: 20,
+  ease: 'none',
+  repeat: -1,
+  modifiers: {
+    x: gsap.utils.unitize(x => parseFloat(x) % trackWidth)
+  }
+});
+
+// ═══════════════════════════════
+// S5: MAGNETIC BUTTONS
+// ═══════════════════════════════
+document.querySelectorAll('.mag-btn').forEach(btn => {
+  btn.addEventListener('mousemove', e => {
+    const r = btn.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    const dx = (e.clientX - cx) * 0.45;
+    const dy = (e.clientY - cy) * 0.45;
+    gsap.to(btn, { x: dx, y: dy, duration: .4, ease: 'power3.out' });
+  });
+
+  btn.addEventListener('mouseleave', () => {
+    gsap.to(btn, { x: 0, y: 0, duration: .8, ease: 'elastic.out(1, 0.4)' });
+  });
+});
+
+// button entrance
+gsap.from('.mag-btn', {
+  y: 50, opacity: 0, stagger: .1, duration: .8, ease: 'power3.out',
+  scrollTrigger: { trigger: '.mag-grid', start: 'top 80%' }
+});
+
+gsap.from('.mag-note', {
+  y: 20, opacity: 0, duration: .7, ease: 'power2.out',
+  scrollTrigger: { trigger: '.mag-note', start: 'top 85%' }
+});
+
+// ═══════════════════════════════
+// S6: CURTAIN REVEAL
+// ═══════════════════════════════
+const curtainTL = gsap.timeline({
+  scrollTrigger: {
+    trigger: '#s6',
+    start: 'top top',
+    end: 'bottom top',
+    pin: '#pinSticky',
+    scrub: 1.5,
+  }
+});
+
+curtainTL
+  .to('#curtain', { scaleY: 0, transformOrigin: 'top', ease: 'none', duration: 1 })
+  .from('#cl1', { width: 0, ease: 'none', duration: .4 }, '-=.6')
+  .from('#cl2', { width: 0, ease: 'none', duration: .4 }, '-=.35')
+  .from('#cl3', { width: 0, ease: 'none', duration: .4 }, '-=.3')
+  .from('#pinTitle', { x: -40, opacity: 0, ease: 'power3.out', duration: .5 }, 0.2)
+  .from('#pinDesc', { x: -30, opacity: 0, ease: 'power3.out', duration: .5 }, 0.4);
+
+// ═══════════════════════════════
+// SECTION TITLES REVEAL
+// ═══════════════════════════════
+gsap.utils.toArray('.section-title').forEach(el => {
+  gsap.from(el, {
+    y: 60, opacity: 0, duration: 1, ease: 'power4.out',
+    scrollTrigger: { trigger: el, start: 'top 80%' }
+  });
+});
+</script>
+</body>
+</html>
